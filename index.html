@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced Quiz App</title>
+
+  <!-- Google Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins', sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      background:linear-gradient(
+        135deg,
+        #141e30,
+        #243b55
+      );
+      padding:20px;
+      overflow-x:hidden;
+    }
+
+    /* Background Glow */
+
+    body::before,
+    body::after{
+      content:"";
+      position:absolute;
+      width:350px;
+      height:350px;
+      border-radius:50%;
+      filter:blur(120px);
+      z-index:-1;
+    }
+
+    body::before{
+      background:#00c6ff;
+      top:-80px;
+      left:-80px;
+    }
+
+    body::after{
+      background:#ff00cc;
+      bottom:-80px;
+      right:-80px;
+    }
+
+    /* Quiz Container */
+
+    .quiz-container{
+      width:100%;
+      max-width:600px;
+      background:rgba(255,255,255,0.1);
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:25px;
+      padding:35px;
+      color:white;
+      box-shadow:0 10px 40px rgba(0,0,0,0.3);
+      animation:fadeIn 0.6s ease;
+    }
+
+    /* Header */
+
+    .quiz-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:25px;
+    }
+
+    .quiz-title{
+      font-size:28px;
+      font-weight:700;
+    }
+
+    .question-count{
+      font-size:14px;
+      opacity:0.8;
+    }
+
+    /* Progress Bar */
+
+    .progress-bar{
+      width:100%;
+      height:10px;
+      background:rgba(255,255,255,0.15);
+      border-radius:20px;
+      overflow:hidden;
+      margin-bottom:30px;
+    }
+
+    .progress{
+      height:100%;
+      width:0%;
+      background:linear-gradient(
+        90deg,
+        #00c6ff,
+        #0072ff
+      );
+      transition:0.4s ease;
+    }
+
+    /* Question */
+
+    #question{
+      font-size:24px;
+      line-height:1.6;
+      margin-bottom:25px;
+      min-height:90px;
+    }
+
+    /* Options */
+
+    #options{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .option{
+      background:rgba(255,255,255,0.08);
+      border:2px solid transparent;
+      padding:16px;
+      border-radius:14px;
+      cursor:pointer;
+      transition:0.3s;
+      font-size:16px;
+    }
+
+    .option:hover{
+      transform:translateY(-3px);
+      background:rgba(255,255,255,0.15);
+      border-color:#00c6ff;
+    }
+
+    .option.selected{
+      background:linear-gradient(
+        135deg,
+        #00c6ff,
+        #0072ff
+      );
+      border-color:white;
+      transform:scale(1.02);
+    }
+
+    /* Button */
+
+    .btn-area{
+      margin-top:30px;
+      display:flex;
+      justify-content:flex-end;
+    }
+
+    button{
+      background:linear-gradient(
+        135deg,
+        #00c6ff,
+        #0072ff
+      );
+      border:none;
+      color:white;
+      padding:14px 30px;
+      border-radius:12px;
+      font-size:16px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+      box-shadow:0 8px 20px rgba(0,114,255,0.3);
+    }
+
+    button:hover{
+      transform:translateY(-2px);
+      box-shadow:0 12px 25px rgba(0,114,255,0.4);
+    }
+
+    /* Result Section */
+
+    .result-box{
+      text-align:center;
+      animation:fadeIn 0.5s ease;
+    }
+
+    .result-box h2{
+      font-size:34px;
+      margin-bottom:20px;
+    }
+
+    .score{
+      font-size:55px;
+      font-weight:700;
+      color:#00e5ff;
+      margin-bottom:20px;
+    }
+
+    .result-details{
+      background:rgba(255,255,255,0.08);
+      padding:20px;
+      border-radius:15px;
+      margin-bottom:25px;
+      line-height:2;
+      font-size:18px;
+    }
+
+    .message{
+      font-size:18px;
+      margin-bottom:25px;
+      opacity:0.9;
+    }
+
+    /* Animations */
+
+    @keyframes fadeIn{
+
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+
+    }
+
+    /* Responsive */
+
+    @media(max-width:600px){
+
+      .quiz-container{
+        padding:25px;
+      }
+
+      .quiz-title{
+        font-size:22px;
+      }
+
+      #question{
+        font-size:20px;
+      }
+
+      .option{
+        font-size:14px;
+        padding:14px;
+      }
+
+      button{
+        width:100%;
+      }
+
+      .btn-area{
+        justify-content:center;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="quiz-container" id="quiz">
+
+    <!-- Header -->
+
+    <div class="quiz-header">
+
+      <div class="quiz-title">
+        Quiz Challenge
+      </div>
+
+      <div class="question-count" id="questionCount">
+        Question 1 of 18
+      </div>
+
+    </div>
+
+    <!-- Progress Bar -->
+
+    <div class="progress-bar">
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <!-- Question -->
+
+    <h2 id="question">
+      Question Text
+    </h2>
+
+    <!-- Options -->
+
+    <div id="options"></div>
+
+    <!-- Button -->
+
+    <div class="btn-area">
+      <button id="nextBtn">
+        Next Question
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+
+    // Questions Array
+
+    const questions = [
+
+      {
+        question:"What is the capital of France?",
+        options:["Berlin","Madrid","Paris","Rome"],
+        answer:2
+      },
+
+      {
+        question:"Which language runs in a web browser?",
+        options:["Python","Java","C","JavaScript"],
+        answer:3
+      },
+
+      {
+        question:"What does CSS stand for?",
+        options:[
+          "Central Style Sheets",
+          "Cascading Style Sheets",
+          "Computer Style System",
+          "Creative Style Syntax"
+        ],
+        answer:1
+      },
+
+      {
+        question:"Who is known as the God of Cricket?",
+        options:[
+          "Virat Kohli",
+          "MS Dhoni",
+          "Sachin Tendulkar",
+          "Rohit Sharma"
+        ],
+        answer:2
+      },
+
+      {
+        question:"How many players are there in a cricket team?",
+        options:["9","10","11","12"],
+        answer:2
+      },
+
+      {
+        question:"Which concept of OOP allows code reusability?",
+        options:[
+          "Abstraction",
+          "Inheritance",
+          "Polymorphism",
+          "Encapsulation"
+        ],
+        answer:1
+      },
+
+      {
+        question:"Which OOP concept hides implementation details?",
+        options:[
+          "Inheritance",
+          "Abstraction",
+          "Looping",
+          "Compilation"
+        ],
+        answer:1
+      },
+
+      {
+        question:"Which data structure follows FIFO?",
+        options:[
+          "Stack",
+          "Queue",
+          "Tree",
+          "Graph"
+        ],
+        answer:1
+      },
+
+      {
+        question:"What is the time complexity of Binary Search?",
+        options:[
+          "O(n)",
+          "O(log n)",
+          "O(n²)",
+          "O(1)"
+        ],
+        answer:1
+      },
+
+      {
+        question:"Which symbol is used for comments in JavaScript?",
+        options:[
+          "//",
+          "#",
+          "**",
+          "<!-- -->"
+        ],
+        answer:0
+      },
+
+      {
+        question:"What does API stand for?",
+        options:[
+          "Application Programming Interface",
+          "Applied Program Internet",
+          "Automated Programming Interface",
+          "Application Process Integration"
+        ],
+        answer:0
+      },
+
+      {
+        question:"which one is anjalii's favourite?",
+        options:[
+          "shiv-aradhya",
+          "varigya",
+          "mai",
+          "all of the above"
+        ],
+        answer:3
+      }
+
+    ];
+
+    // Variables
+
+    let currentQuestion = 0;
+    let score = 0;
+    let selected = null;
+
+    // Elements
+
+    const questionEl =
+    document.getElementById("question");
+
+    const optionsEl =
+    document.getElementById("options");
+
+    const nextBtn =
+    document.getElementById("nextBtn");
+
+    const quizBox =
+    document.getElementById("quiz");
+
+    const progress =
+    document.getElementById("progress");
+
+    const questionCount =
+    document.getElementById("questionCount");
+
+    // Load Question
+
+    function loadQuestion(){
+
+      const q = questions[currentQuestion];
+
+      // Question Number
+
+      questionCount.textContent =
+      `Question ${currentQuestion + 1} of ${questions.length}`;
+
+      // Progress
+
+      progress.style.width =
+      `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+      // Question Text
+
+      questionEl.innerHTML = `
+        <span style="color:#00e5ff;">
+          Q${currentQuestion + 1}.
+        </span>
+        ${q.question}
+      `;
+
+      optionsEl.innerHTML = "";
+
+      selected = null;
+
+      const labels = ["A","B","C","D"];
+
+      q.options.forEach((option,index)=>{
+
+        const div =
+        document.createElement("div");
+
+        div.classList.add("option");
+
+        div.innerHTML = `
+          <strong>${labels[index]}.</strong>
+          ${option}
+        `;
+
+        div.onclick = ()=>{
+
+          document
+          .querySelectorAll(".option")
+          .forEach(opt=>{
+            opt.classList.remove("selected");
+          });
+
+          div.classList.add("selected");
+
+          selected = index;
+
+        };
+
+        optionsEl.appendChild(div);
+
+      });
+
+      nextBtn.textContent =
+      currentQuestion === questions.length - 1
+      ? "Submit Quiz"
+      : "Next Question";
+
+    }
+
+    // Next Button
+
+    nextBtn.onclick = ()=>{
+
+      if(selected === null){
+
+        alert("Please select an option!");
+
+        return;
+
+      }
+
+      // Score Check
+
+      if(
+        selected ===
+        questions[currentQuestion].answer
+      ){
+        score++;
+      }
+
+      currentQuestion++;
+
+      if(currentQuestion < questions.length){
+
+        loadQuestion();
+
+      }else{
+
+        showResult();
+
+      }
+
+    };
+
+    // Result Function
+
+    function showResult(){
+
+      const wrongAnswers =
+      questions.length - score;
+
+      let message = "";
+
+      if(score === questions.length){
+
+        message =
+        "🏆 Outstanding Performance!";
+
+      }else if(score >= questions.length / 2){
+
+        message =
+        "🔥 Great Job!";
+
+      }else{
+
+        message =
+        "📚 Keep Practicing!";
+      }
+
+      quizBox.innerHTML = `
+
+        <div class="result-box">
+
+          <h2>
+            Quiz Completed 🎉
+          </h2>
+
+          <div class="score">
+            ${score}/${questions.length}
+          </div>
+
+          <div class="result-details">
+
+            ✅ Correct Answers:
+            <strong>${score}</strong>
+
+            <br>
+
+            ❌ Wrong Answers:
+            <strong>${wrongAnswers}</strong>
+
+          </div>
+
+          <p class="message">
+            ${message}
+          </p>
+
+          <button onclick="restartQuiz()">
+            Restart Quiz
+          </button>
+
+        </div>
+
+      `;
+
+    }
+
+    // Restart Quiz
+
+    function restartQuiz(){
+
+      location.reload();
+
+    }
+
+    // Initial Load
+
+    loadQuestion();
+
+  </script>
+
+</body>
+</html>
